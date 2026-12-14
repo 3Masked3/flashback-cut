@@ -89,12 +89,44 @@ def track(kind, keys, start, end):
                 keyframesByTick=dict(sorted(frames.items())))
 
 
+def follow_track(options, start, end):
+    """Track a recorded player. This is a camera, not spectator mode."""
+    fields(options, ["player", "highlights"])
+    player = str(uuid.UUID(options["player"]))
+    spans = options.get("highlights", [])
+    check(isinstance(spans, list), "highlights deve ser uma lista")
+
+    def pose(outside):
+        return dict(type="track_entity", target=player, interpolation_type="HOLD",
+                    bodyPart="BODY" if outside else "HEAD", roll=0,
+                    yawOffset=0, pitchOffset=12 if outside else 0,
+                    positionOffset=[0, 0, 0],
+                    viewOffset=[0, 0, 4] if outside else [0, 0, -0.35])
+
+    frames = {start: pose(False)}
+    previous = start
+    for span in spans:
+        fields(span, ["start", "end"])
+        first = number(span["start"], previous + 1, end - 2, True)
+        last = number(span["end"], first + 1, end - 1, True)
+        frames[first] = pose(True)
+        frames[last] = pose(False)
+        previous = last
+    frames[end] = pose(False)
+    return dict(keyframeType="TRACK_ENTITY", enabled=True, customColour=0,
+                keyframesByTick=frames)
+
+
 def scene(spec, total):
-    fields(spec, ["name", "start", "end", *TRACKS])
+    fields(spec, ["name", "start", "end", "follow", *TRACKS])
     start = number(spec.get("start", 0), 0, total - 1, True)
     end = number(spec.get("end", total), start + 1, total, True)
+    tracks = [track(k, spec[k], start, end) for k in TRACKS if k in spec]
+    if "follow" in spec:
+        check("camera" not in spec, "Escolha camera ou follow para a cena")
+        tracks.append(follow_track(spec["follow"], start, end))
     return dict(name=label(spec["name"]), exportStartTicks=start, exportEndTicks=end,
-                keyframeTracks=[track(k, spec[k], start, end) for k in TRACKS if k in spec],
+                keyframeTracks=tracks,
                 history=dict(entries=[], position=0))
 
 
@@ -112,6 +144,10 @@ def apply_plan(meta, state, plan, total):
         check(tick not in markers, f"Já há marcador no tick {tick}")
         markers[tick] = dict(description=label(mark["text"]),
                              colour=number(mark.get("color", 0xFFAA00), 0, 0xFFFFFF, True))
+    for spec in specs:
+        if isinstance(spec, dict) and isinstance(spec.get("follow"), dict):
+            check(uuid.UUID(spec["follow"]["player"]) != uuid.UUID(meta["uuid"]),
+                  "Use o UUID do jogador, não o da gravação")
     scenes = state.setdefault("scenes", [])
     if specs or not scenes:
         state["sceneIndex"] = len(scenes)

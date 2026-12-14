@@ -75,6 +75,32 @@ class Offline(unittest.TestCase):
             self.cli("edit", self.source, self.plan, "--out", self.out, fail=True)
             self.assertFalse(self.out.exists())
 
+    def test_follow(self):
+        player = str(uuid.uuid4())
+        spec = {"name":"POV","follow":{"player":player,"highlights":[
+            {"start":40,"end":80},{"start":120,"end":160}]}}
+        self.plan.write_text(json.dumps({"scenes":[spec]}))
+        result = self.cli("edit", self.source, self.plan, "--out", self.out)
+        state = json.loads(Path(result["state"]).read_bytes())
+        track = state["scenes"][0]["keyframeTracks"][0]
+        self.assertEqual(track["keyframeType"], "TRACK_ENTITY")
+        frames = track["keyframesByTick"]
+        self.assertEqual(list(frames), ["0","40","80","120","160","200"])
+        self.assertEqual([k["bodyPart"] for k in frames.values()],
+                         ["HEAD","BODY","HEAD","BODY","HEAD","HEAD"])
+        self.assertTrue(all(k["target"] == player and k["interpolation_type"] == "HOLD"
+                            for k in frames.values()))
+        self.assertEqual(frames["40"]["viewOffset"], [0,0,4])
+
+    def test_follow_validation(self):
+        follow = {"player":str(uuid.uuid4())}
+        for spec in [{"follow":{"player":self.uid}}, {"follow":{"player":"nick"}},
+                     {"follow":follow,"camera":[{"tick":0,"yaw":0,"pitch":0,"position":[0,0,0]}]},
+                     {"follow":dict(follow,highlights=[{"start":10,"end":30},{"start":20,"end":40}])},
+                     {"follow":dict(follow,highlights=[{"start":100,"end":201}])}]:
+            self.plan.write_text(json.dumps({"scenes":[dict(spec,name="A")]}))
+            self.cli("edit", self.source, self.plan, "--dry-run", fail=True)
+
     def test_crc(self):
         self.source.write_bytes(self.source.read_bytes().replace(b"synthetic", b"Synthetic"))
         self.cli("verify", self.source, fail=True)

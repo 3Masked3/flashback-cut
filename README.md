@@ -1,5 +1,7 @@
 # Flashback Cut
 
+**[Guia de POV com destaques e envio entre computadores](plugins/flashback-cut/GUIA-POV.md).** A versão 1.1.0 cria cortes de câmera com TRACK_ENTITY usando o UUID do jogador e horários ou marcadores. A visão próxima dos olhos é aproximada e não ativa o HUD nativo.
+
 [Plugin para Claude Code](https://code.claude.com/docs/en/plugins) que prepara edições do Flashback sem iniciar Minecraft. Roda localmente com Python 3.10+ e biblioteca padrão. Nenhuma gravação precisa ser publicada. O script não usa rede. Se usar Claude Code, os dados que o assistente lê, como marcadores, ficam sujeitos às configurações do Claude.
 
 ## Instalar
