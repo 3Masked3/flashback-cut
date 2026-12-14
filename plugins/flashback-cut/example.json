@@ -1,0 +1,15 @@
+{
+  "name": "Travessia",
+  "markers": [{"tick": 40, "text": "Entrada"}],
+  "scenes": [{
+    "name": "Plano aberto",
+    "start": 0, "end": 120,
+    "camera": [
+      {"tick": 0, "position": [10, 70, 10], "yaw": 0, "pitch": 10},
+      {"tick": 120, "position": [10, 71, 16], "yaw": 0, "pitch": 6}
+    ],
+    "fov": [{"tick": 0, "value": 75}, {"tick": 120, "value": 60}],
+    "speed": [{"tick": 0, "value": 1, "curve": "HOLD"}, {"tick": 60, "value": 0.5}, {"tick": 120, "value": 0.5}],
+    "time": [{"tick": 0, "value": 12000}, {"tick": 120, "value": 12400}]
+  }]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "flashback-tools",
+  "metadata": {"description":"Ferramentas locais para editar replays do Flashback."},
+  "owner": {
+    "name": "3Masked3"
+  },
+  "plugins": [
+    {
+      "name": "flashback-cut",
+      "version": "1.0.0",
+      "description": "Editor offline de replays Flashback com importação de trajetórias do ReplayMod.",
+      "author": {
+        "name": "3Masked3"
+      },
+      "license": "MIT",
+      "source": "./plugins/flashback-cut"
+    }
+  ]
+}

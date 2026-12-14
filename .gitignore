@@ -1,0 +1,7 @@
+__pycache__/
+*.zip
+*.mcpr
+*.pyc
+editor_states/
+replays/
+.claude/
